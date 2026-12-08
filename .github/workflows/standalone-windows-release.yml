@@ -1,4 +1,4 @@
-name: Standalone build and test
+name: Standalone release pipeline for Windows
 on:
    workflow_dispatch:
 
