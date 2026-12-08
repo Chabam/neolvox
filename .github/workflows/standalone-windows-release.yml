@@ -14,6 +14,7 @@ jobs:
       contents: read
 
   package:
+    needs: test
     name: windows-standalone-release
     runs-on: windows-latest
     steps:
