@@ -1,0 +1,14 @@
+name: Standalone build and test
+on:
+   workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/standalone/build.yml
+    permissions:
+      contents: read
+  test:
+    needs: build
+    uses: ./.github/workflows/standalone/test.yml
+    permissions:
+      contents: read

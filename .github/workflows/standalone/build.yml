@@ -1,15 +1,6 @@
-name: ci-standalone
+name: standalone-build
 on:
   workflow_call:
-    inputs:
-      do_release:
-        required: false
-        type: boolean
-        default: false
-      do_testing:
-        required: false
-        type: boolean
-        default: false
 
 jobs:
   job:
@@ -59,15 +50,3 @@ jobs:
 
       - name: Build
         run: cmake --build build --config Release
-
-      - name: Test
-        if: runner.os == 'Linux'
-        run: |
-             cd build
-             ctest
-
-      - name: Test
-        if: runner.os == 'Windows'
-        run: |
-             cd build\Release
-             ctest
