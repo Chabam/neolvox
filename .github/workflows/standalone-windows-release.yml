@@ -18,8 +18,9 @@ jobs:
       - name: build
         uses: ./.github/actions/standalone-build
 
-      - name: Test
+      - name: Package
         shell: pwsh
         run: |
              cd build\Release
-             cpack
+             cpack --config CPackConfig.cmake
+             cpack --config CPackSourceConfig.cmake
