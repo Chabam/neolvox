@@ -23,4 +23,4 @@ runs:
 
     - name: Activate conan build env
       shell: bash
-      run: ./build/conanbuild.sh
+      run: source ./build/conanbuild.sh
