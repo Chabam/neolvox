@@ -1,0 +1,10 @@
+name: Pacakge
+
+runs:
+  using: composite
+  steps:
+
+    - name: Test
+      run: |
+           cd build\Release
+           cpack

@@ -1,0 +1,10 @@
+name: Build the project
+
+runs:
+  using: composite
+  steps:
+    - name: Configure project
+      run: cmake --preset standalone-conan-dev -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build
+      run: cmake --build build --config Release

@@ -1,0 +1,16 @@
+name: Testing
+
+runs:
+  using: composite
+  steps:
+    - name: Test
+      if: runner.os == 'Linux'
+      run: |
+           cd build
+           ctest
+
+    - name: Test
+      if: runner.os == 'Windows'
+      run: |
+           cd build\Release
+           ctest

@@ -3,12 +3,27 @@ on:
    workflow_dispatch:
 
 jobs:
+  ci:
+    name: ${{ matrix.os }}-${{ github.workflow }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        include:
+          - os: windows-latest
+            triplet: x64-windows-release
+            configurePreset: 'windows-standalone'
+          - os: ubuntu-latest
+            configurePreset: 'linux-standalone'
+
+  setup:
+    uses: ./.github/workflows/standalone-setup
+
   build:
-    uses: ./.github/workflows/standalone-build.yml
-    permissions:
-      contents: read
+    needs: setup
+    uses: ./.github/workflows/standalone-build
+
   test:
     needs: build
-    uses: ./.github/workflows/standalone-test.yml
-    permissions:
-      contents: read
+    uses: ./.github/workflows/standalone-test

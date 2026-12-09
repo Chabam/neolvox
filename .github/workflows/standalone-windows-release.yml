@@ -1,24 +1,25 @@
-name: Standalone release pipeline for Windows
+name: Release standalone for Windows
 on:
    workflow_dispatch:
 
 jobs:
+  ci:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+
+  setup:
+    uses: ./.github/workflows/standalone-setup
+
   build:
-    uses: ./.github/workflows/standalone-build.yml
-    permissions:
-      contents: read
+    needs: setup
+    uses: ./.github/workflows/standalone-build
+
   test:
     needs: build
-    uses: ./.github/workflows/standalone-test.yml
-    permissions:
-      contents: read
+    uses: ./.github/workflows/standalone-test
 
   package:
     needs: test
-    name: windows-standalone-release
-    runs-on: windows-latest
-    steps:
-      - name: Package
-        run: |
-             cd build
-             cpack
+    uses: ./.github/workflows/standalone-package
+
