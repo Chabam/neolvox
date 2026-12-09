@@ -18,8 +18,8 @@ jobs:
       - name: setup
         uses: ./.github/actions/standalone-setup
 
-      - build:
+      - name: build
         uses: ./.github/actions/standalone-build
 
-      - test:
+      - name: test
         uses: ./.github/actions/standalone-test
