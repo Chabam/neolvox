@@ -5,7 +5,7 @@ runs:
   steps:
 
     - name: Test
-      shell: bash
+      if: runner.os == 'Windows'
       run: |
-           cd build/Release
+           cd build\Release
            cpack

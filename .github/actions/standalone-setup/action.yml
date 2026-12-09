@@ -22,5 +22,9 @@ runs:
         conan cache clean
 
     - name: Activate conan build env
-      shell: bash
+      if: runner.os == 'Windows'
+      run: ./build/conanbuild.bat
+
+    - name: Activate conan build env
+      if: runner.os == 'Linux'
       run: source ./build/conanbuild.sh
