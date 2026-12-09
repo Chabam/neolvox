@@ -13,14 +13,11 @@ jobs:
         uses: ./.github/actions/standalone-setup
 
       - name: build
-        needs: setup
         uses: ./.github/actions/standalone-build
 
       - name: test
-        needs: build
         uses: ./.github/actions/standalone-test
 
       - name: package
-        needs: test
         uses: ./.github/actions/standalone-package
 

@@ -19,9 +19,7 @@ jobs:
         uses: ./.github/actions/standalone-setup
 
       - build:
-        needs: setup
         uses: ./.github/actions/standalone-build
 
       - test:
-        needs: build
         uses: ./.github/actions/standalone-test
