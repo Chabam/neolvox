@@ -3,7 +3,7 @@ on:
    workflow_dispatch:
 
 jobs:
-  ci:
+  build-and-test:
     name: ${{ matrix.os }}-${{ github.workflow }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -12,18 +12,16 @@ jobs:
         os: [ubuntu-latest, windows-latest]
         include:
           - os: windows-latest
-            triplet: x64-windows-release
-            configurePreset: 'windows-standalone'
           - os: ubuntu-latest
-            configurePreset: 'linux-standalone'
+    steps:
 
-  setup:
-    uses: ./.github/actions/standalone-setup
+      - name: setup
+        uses: ./.github/actions/standalone-setup
 
-  build:
-    needs: setup
-    uses: ./.github/actions/standalone-build
+      - build:
+        needs: setup
+        uses: ./.github/actions/standalone-build
 
-  test:
-    needs: build
-    uses: ./.github/actions/standalone-test
+      - test:
+        needs: build
+        uses: ./.github/actions/standalone-test

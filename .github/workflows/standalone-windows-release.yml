@@ -1,25 +1,26 @@
-name: Release standalone for Windows
 on:
    workflow_dispatch:
 
 jobs:
-  ci:
+  standalone-release-windows:
+    name: Build standalone release for Windows
     runs-on: windows-latest
     strategy:
       fail-fast: false
+    steps:
 
-  setup:
-    uses: ./.github/actions/standalone-setup
+      - name: setup
+        uses: ./.github/actions/standalone-setup
 
-  build:
-    needs: setup
-    uses: ./.github/actions/standalone-build
+      - name: build
+        needs: setup
+        uses: ./.github/actions/standalone-build
 
-  test:
-    needs: build
-    uses: ./.github/actions/standalone-test
+      - name: test
+        needs: build
+        uses: ./.github/actions/standalone-test
 
-  package:
-    needs: test
-    uses: ./.github/actions/standalone-package
+      - name: package
+        needs: test
+        uses: ./.github/actions/standalone-package
 
