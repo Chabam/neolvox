@@ -23,8 +23,10 @@ runs:
 
     - name: Activate conan build env
       if: runner.os == 'Windows'
+      shell: pwsh
       run: ./build/conanbuild.bat
 
     - name: Activate conan build env
       if: runner.os == 'Linux'
+      shell: bash
       run: source ./build/conanbuild.sh

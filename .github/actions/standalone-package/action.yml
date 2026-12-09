@@ -6,6 +6,7 @@ runs:
 
     - name: Test
       if: runner.os == 'Windows'
+      shell: pwsh
       run: |
            cd build\Release
            cpack

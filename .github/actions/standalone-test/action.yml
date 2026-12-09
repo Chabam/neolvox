@@ -5,12 +5,14 @@ runs:
   steps:
     - name: Test
       if: runner.os == 'Linux'
+      shell: bash
       run: |
            cd build
            ctest
 
     - name: Test
       if: runner.os == 'Windows'
+      shell: pwsh
       run: |
            cd build\Release
            ctest
