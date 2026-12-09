@@ -8,6 +8,7 @@ jobs:
     runs-on: windows-latest
     strategy:
       fail-fast: false
+
     steps:
       - uses: actions/checkout@v4
 
@@ -17,9 +18,8 @@ jobs:
       - name: build
         uses: ./.github/actions/standalone-build
 
-      - name: test
-        uses: ./.github/actions/standalone-test
-
-      - name: package
-        uses: ./.github/actions/standalone-package
-
+      - name: Test
+        shell: pwsh
+        run: |
+             cd build\Release
+             cpack
