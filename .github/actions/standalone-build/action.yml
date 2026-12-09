@@ -4,7 +4,9 @@ runs:
   using: composite
   steps:
     - name: Configure project
+      shell: bash
       run: cmake --preset standalone-conan-dev -DCMAKE_BUILD_TYPE=Release
 
     - name: Build
+      shell: bash
       run: cmake --build build --config Release

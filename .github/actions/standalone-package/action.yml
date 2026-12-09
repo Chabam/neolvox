@@ -5,6 +5,7 @@ runs:
   steps:
 
     - name: Test
+      shell: bash
       run: |
-           cd build\Release
+           cd build/Release
            cpack
