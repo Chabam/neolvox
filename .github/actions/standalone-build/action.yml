@@ -1,12 +1,27 @@
 name: Build the project
+inputs:
+  cmake-preset:
+    default: standalone-conan-dev
+    type: string
+  cmake-build-type:
+    default: Release
+    type: string
+  do_release:
+    default: false
+    type: boolean
 
 runs:
   using: composite
   steps:
     - name: Configure project
       shell: bash
-      run: cmake --preset standalone-conan-dev -DCMAKE_BUILD_TYPE=Release
+      run: |
+        cmake --preset ${{ inputs.cmake-preset }} \
+              -DCMAKE_BUILD_TYPE=${{ intputs.cmake-build-type }}
 
     - name: Build
       shell: bash
-      run: cmake --build build --config Release
+      run: |
+        cmake --build build \
+        --config ${{ inputs.cmake-build-type }} \
+        ${{ inputs.do_release && '--target package' || '' }}

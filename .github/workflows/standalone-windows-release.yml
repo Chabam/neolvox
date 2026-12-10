@@ -17,10 +17,5 @@ jobs:
 
       - name: build
         uses: ./.github/actions/standalone-build
-
-      - name: Package
-        shell: pwsh
-        run: |
-             cd build\Release
-             cpack --config CPackConfig.cmake
-             cpack --config CPackSourceConfig.cmake
+        with:
+          do_release: true
