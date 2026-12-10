@@ -12,16 +12,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: awalsh128/cache-apt-pkgs-action@v2.0.0
-        with:
-          packages: cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
-          version: 1.0
+      - name: Install APT dependencies
+        shell: bash
+        run: |
+          sudo apt update
+          sudo apt install cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
 
       - name: Create temp library location
         shell: bash
         run: |
           mkdir ${{ github.workspace }}/r-libs
-
 
       - uses: actions/cache@v6
         with:
