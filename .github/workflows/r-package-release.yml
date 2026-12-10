@@ -24,10 +24,10 @@ jobs:
           sudo chown -R $USER:$USER /usr/local/lib/R/site-library
 
       - uses: actions/cache@v6
+        id: cache
         with:
           path: /usr/local/lib/R/site-library
           key: r-packages-deps
-          restore-keys: r-packages-deps
 
       - name: install R deps
         if: steps.cache.outputs.cache-hit != 'true'
