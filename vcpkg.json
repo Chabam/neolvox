@@ -1,6 +1,10 @@
 {
   "name": "neolvox",
-  "dependencies": [
-    "gtest"
-  ]
+    "dependencies": [
+        "pdal",
+        "hdf5",
+        "eigen3",
+        "gtest",
+        "benchmark"
+    ]
 }
