@@ -42,8 +42,8 @@ jobs:
       - name: Configure CMake
         shell: pwsh
         run: |
-          cmake --preset standalone-vcpkg \
-            -DCMAKE_BUILD_TYPE=Release \
+          cmake --preset standalone-vcpkg `
+            -DCMAKE_BUILD_TYPE=Release `
             -DVCPKG_TARGET_TRIPLET="${env:VCPKG_DEFAULT_TRIPLET}"
 
       - name: Pacakge with CMake
