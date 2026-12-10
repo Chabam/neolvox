@@ -24,8 +24,8 @@ jobs:
         uses: lukka/run-vcpkg@v11
         id: runvcpkg
         with:
-          vcpkgDirectory: '${{ runner.workspace }}vcpkg'
-          binaryCachePath: '${{ runner.workspace }}/vcpkg/binary-cache'
+          vcpkgDirectory: '${{ runner.workspace }}/vcpkg'
+          binaryCachePath: '${{ runner.workspace }}/.vcpkg/binary-cache'
           # Release 2026.10.16
           vcpkgGitCommitId: '9eec002df1cd109f8f104cd966a763daf9751489'
           vcpkgJsonGlob: 'vcpkg.json'
