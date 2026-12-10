@@ -15,7 +15,12 @@ jobs:
       - name: setup
         uses: ./.github/actions/standalone-setup
 
-      - name: build
+      - name: release
         uses: ./.github/actions/standalone-build
         with:
-          do_release: true
+          do-release: true
+          cmake-preset: standalone-conan
+
+      - uses: actions/upload-artifact@v7
+        name: windows-release
+        path: build/Neolvox-*.zip

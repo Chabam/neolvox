@@ -6,7 +6,7 @@ inputs:
   cmake-build-type:
     default: Release
     type: string
-  do_release:
+  do-release:
     default: false
     type: boolean
 
@@ -24,4 +24,4 @@ runs:
       run: |
         cmake --build build \
         --config ${{ inputs.cmake-build-type }} \
-        ${{ inputs.do_release && '--target package' || '' }}
+        ${{ inputs.do-release && '--target package' || '' }}
