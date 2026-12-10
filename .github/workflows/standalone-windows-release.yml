@@ -26,7 +26,15 @@ jobs:
         env:
           VCPKG_DEFAULT_TRIPLET: x64-windows-release
           VCPKG_OVERLAY_TRIPLET: ${{ runner.workspace }}/triplets
-          VCPKG_BINARY_SOURCES: 'clear;x-gha,readwrite'
+          VCPKG_BINARY_SOURCES: 'clear;default'
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LOCALAPPDATA }}/vcpkg/archives
+          key: windows-vcpkg
+          restore-keys: |
+            windows-vcpkg
 
       # - name: setup
       #   uses: ./.github/actions/standalone-setup
