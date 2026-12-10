@@ -43,13 +43,13 @@ jobs:
         shell: pwsh
         run: |
           cmake --preset standalone-vcpkg `
-            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_BUILD_TYPE=Release `P
             -DVCPKG_TARGET_TRIPLET="${env:VCPKG_DEFAULT_TRIPLET}"
 
-      - name: Pacakge with CMake
-        shell: pwsh
-        run: |
-          cmake --build build --config Release --target package
+      # - name: Pacakge with CMake
+      #   shell: pwsh
+      #   run: |
+      #     cmake --build build --config Release --target package
 
       # - name: setup
       #   uses: ./.github/actions/standalone-setup
