@@ -33,6 +33,7 @@ jobs:
           runVcpkgInstall: true
           binaryCachePath: '${{ runner.workspace }}/b/vcpkg_cache'
           vcpkgJsonGlob: 'vcpkg.json'
+          doNotCache: false
         env:
           VCPKG_DEFAULT_TRIPLET: x64-windows-release
           VCPKG_OVERLAY_TRIPLETS: ${{ runner.workspace }}/triplets
