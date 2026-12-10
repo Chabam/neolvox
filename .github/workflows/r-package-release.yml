@@ -23,6 +23,11 @@ jobs:
         run: |
           mkdir ${{ github.workspace }}/r-libs
 
+      - name: Prepare directory permissions
+        run: |
+          sudo mkdir -p /usr/local/lib/R/site-library
+          sudo chown -R $USER:$USER /usr/local/lib/R/site-library
+
       - uses: actions/cache@v6
         with:
           path: /usr/local/lib/R/site-library
