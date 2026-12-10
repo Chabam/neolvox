@@ -24,7 +24,8 @@ jobs:
           runVcpkgInstall: true
           vcpkgJsonGlob: 'vcpkg.json'
         env:
-          VCPKG_DEFAULT_TRIPLET: x64-windows-static-md
+          VCPKG_DEFAULT_TRIPLET: x64-windows-static-release
+          VCPKG_OVERLAY_TRIPLET: ${{ runner.workspace }}/triplets
 
       # - name: setup
       #   uses: ./.github/actions/standalone-setup
