@@ -23,4 +23,5 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         name: windows-release
-        path: build/Neolvox-*.zip
+        with:
+          path: build/Neolvox-*.zip
