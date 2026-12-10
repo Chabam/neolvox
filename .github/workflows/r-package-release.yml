@@ -18,12 +18,7 @@ jobs:
           sudo apt update
           sudo apt install r-base cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
 
-      - name: Create temp library location
-        shell: bash
-        run: |
-          mkdir ${{ github.workspace }}/r-libs
-
-      - name: Prepare directory permissions
+      - name: Setup R libs cache
         run: |
           sudo mkdir -p /usr/local/lib/R/site-library
           sudo chown -R $USER:$USER /usr/local/lib/R/site-library
@@ -32,13 +27,13 @@ jobs:
         with:
           path: /usr/local/lib/R/site-library
           key: r-packages-deps
+          restore-keys: r-packages-deps
 
       - name: install R deps
         if: steps.cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
          sudo Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), repos = "https://cloud.r-project.org")'
-         sudo chown -R $USER /usr/local/lib/R/site-library
 
 
       # - name: Configure CMake
