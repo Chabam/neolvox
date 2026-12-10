@@ -23,16 +23,16 @@ jobs:
         run: |
           mkdir ${{ github.workspace }}/r-libs
 
-      - uses: actions/cache@v6
-        with:
-          path: ${{ github.workspace }}/r-libs
-          key: r-packages-deps
+      # - uses: actions/cache@v6
+      #   with:
+      #     path: ${{ github.workspace }}/
+      #     key: r-packages-deps
 
       - name: install R deps
         if: steps.cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
-         Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), lib = "${{ github.workspace }}/r-libs", repos = "https://cloud.r-project.org")'
+         sudo Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), repos = "https://cloud.r-project.org")'
 
 
 
