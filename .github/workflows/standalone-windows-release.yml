@@ -26,6 +26,7 @@ jobs:
         env:
           VCPKG_DEFAULT_TRIPLET: x64-windows-release
           VCPKG_OVERLAY_TRIPLET: ${{ runner.workspace }}/triplets
+          VCPKG_BINARY_SOURCES: 'clear;x-gha,readwrite'
 
       # - name: setup
       #   uses: ./.github/actions/standalone-setup
