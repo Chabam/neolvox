@@ -14,27 +14,25 @@ jobs:
 
       - uses: awalsh128/cache-apt-pkgs-action@v2.0.0
         with:
-          packages: r-base cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
+          packages: cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
           version: 1.0
 
-      - name: Set RENV_PATHS_ROOT
+      - name: Create temp library location
         shell: bash
         run: |
-          echo "RENV_PATHS_ROOT=${{ runner.temp }}/renv" >> $GITHUB_ENV
+          mkdir ${{ github.workspace }}/r-libs
 
-      - name: Install and activate renv
-        run: |
-          install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"))
-          renv::activate()
-        shell: Rscript {0}
 
-      - name: Restore Renv package cache
-        uses: actions/cache@v6
+      - uses: actions/cache@v6
         with:
-          path: ${{ env.RENV_PATHS_ROOT }}
-          key: ${{ steps.get-version.outputs.os-version }}-${{ steps.get-version.outputs.r-version }}-${{ inputs.cache-version }}-${{ hashFiles('renv.lock') }}
-          restore-keys: ${{ steps.get-version.outputs.os-version }}-${{ steps.get-version.outputs.r-version }}-${{inputs.cache-version }}-
+          path: ${{ github.workspace }}/r-libs
+          key: r-packages-deps
 
+      - name: install R deps
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+         Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), lib = "${{ github.workspace }}/r-libs", repos = "https://cloud.r-project.org")'
 
 
 
