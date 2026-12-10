@@ -5,6 +5,11 @@ on:
 permissions:
   contents: read
 
+env:
+  VCPKG_DEFAULT_TRIPLET: x64-windows-release
+  VCPKG_DISABLE_METRICS: 1
+  VCPKG_OVERLAY_PORTS: ${{ github.workspace }}/triplets
+
 jobs:
   standalone-release-windows:
     name: Build standalone release for Windows
@@ -14,7 +19,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
 
       - name: Prepare vcpkg binary cache
         shell: pwsh
