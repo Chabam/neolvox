@@ -5,7 +5,7 @@ on:
 jobs:
   r-package-release:
     name: Generate the R package release
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
 
