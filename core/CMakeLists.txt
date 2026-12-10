@@ -1,7 +1,15 @@
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_library(lvox_core STATIC)
+if (WIN32)
+  # MSVC requirement...
+  add_library(lvox_core SHARED)
+  set_target_properties(lvox_core PROPERTIES
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+  )
+else()
+  add_library(lvox_core STATIC)
+endif()
 
 target_sources(lvox_core
   PUBLIC

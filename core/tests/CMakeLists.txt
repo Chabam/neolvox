@@ -1,4 +1,15 @@
-add_library(lvox_test_utils STATIC)
+# Test utils
+
+if (WIN32)
+  # MSVC requirement...
+  add_library(lvox_test_utils SHARED)
+  set_target_properties(lvox_test_utils PROPERTIES
+    WINDOWS_EXPORT_ALL_SYMBOLS ON
+  )
+else()
+  add_library(lvox_test_utils STATIC)
+endif()
+
 
 target_sources(lvox_test_utils
   PRIVATE
