@@ -2,6 +2,9 @@ name: Windows standalone release
 on:
    workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   standalone-release-windows:
     name: Build standalone release for Windows
@@ -22,19 +25,11 @@ jobs:
           # Release 2026.10.16
           vcpkgGitCommitId: '9eec002df1cd109f8f104cd966a763daf9751489'
           runVcpkgInstall: true
+          binaryCachePath: '${{ runner.workspace }}/b/vcpkg_cache'
           vcpkgJsonGlob: 'vcpkg.json'
         env:
           VCPKG_DEFAULT_TRIPLET: x64-windows-release
-          VCPKG_OVERLAY_TRIPLET: ${{ runner.workspace }}/triplets
-          VCPKG_BINARY_SOURCES: 'clear;default'
-
-      - name: Cache vcpkg binaries
-        uses: actions/cache@v4
-        with:
-          path: ${{ env.LOCALAPPDATA }}/vcpkg/archives
-          key: windows-vcpkg
-          restore-keys: |
-            windows-vcpkg
+          VCPKG_OVERLAY_TRIPLETS: ${{ runner.workspace }}/triplets
 
       # - name: setup
       #   uses: ./.github/actions/standalone-setup
