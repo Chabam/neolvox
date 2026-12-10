@@ -24,7 +24,7 @@ jobs:
 
       - name: install R deps
         if: steps.cache.outputs.cache-hit != 'true'
-        bash: bash
+        shell: bash
         run: |
          Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), repos = "https://cloud.r-project.org")'
 
