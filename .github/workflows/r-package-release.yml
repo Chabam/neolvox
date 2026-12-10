@@ -1,0 +1,32 @@
+name: R Package release
+on:
+   workflow_dispatch:
+
+jobs:
+  r-package-release:
+    name: Generate the R package release
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: awalsh128/cache-apt-pkgs-action@v2.0.0
+        with:
+          packages: cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
+          version: 1.0
+
+      - uses: actions/cache@v6
+        with:
+          path: /usr/lib/R
+          key: r-packages-deps
+
+      - name: install R deps
+        if: steps.cache.outputs.cache-hit != 'true'
+        bash: bash
+        run: |
+         Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), repos = "https://cloud.r-project.org")'
+
+
+
