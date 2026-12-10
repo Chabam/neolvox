@@ -17,16 +17,24 @@ jobs:
           packages: r-base cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
           version: 1.0
 
-      - uses: actions/cache@v6
-        with:
-          path: /usr/lib/R
-          key: r-packages-deps
-
-      - name: install R deps
-        if: steps.cache.outputs.cache-hit != 'true'
+      - name: Set RENV_PATHS_ROOT
         shell: bash
         run: |
-         Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), repos = "https://cloud.r-project.org")'
+          echo "RENV_PATHS_ROOT=${{ runner.temp }}/renv" >> $GITHUB_ENV
+
+      - name: Install and activate renv
+        run: |
+          install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"))
+          renv::activate()
+        shell: Rscript {0}
+
+      - name: Restore Renv package cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.RENV_PATHS_ROOT }}
+          key: ${{ steps.get-version.outputs.os-version }}-${{ steps.get-version.outputs.r-version }}-${{ inputs.cache-version }}-${{ hashFiles('renv.lock') }}
+          restore-keys: ${{ steps.get-version.outputs.os-version }}-${{ steps.get-version.outputs.r-version }}-${{inputs.cache-version }}-
+
 
 
 
