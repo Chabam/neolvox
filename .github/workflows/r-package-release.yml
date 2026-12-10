@@ -36,9 +36,7 @@ jobs:
          sudo Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), repos = "https://cloud.r-project.org")'
 
 
-      # - name: Configure CMake
-      #   shell: bash
-      #   run: |
-      #     cmake --preset R
-
-      # - name: Cleanup
+      - name: Configure CMake
+        shell: bash
+        run: |
+          cmake --preset R
