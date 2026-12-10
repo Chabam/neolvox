@@ -16,7 +16,7 @@ jobs:
         shell: bash
         run: |
           sudo apt update
-          sudo apt install cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
+          sudo apt install r-base cmake make libuv1-dev pandoc libxml2-dev libeigen3-dev
 
       - name: Create temp library location
         shell: bash
