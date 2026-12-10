@@ -20,6 +20,7 @@
         "standalone"
       ],
       "cacheVariables": {
+        "VCPKG_BUILD_TYPE": "release",
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
         "X_VCPKG_APPLOCAL_DEPS_INSTALL": "ON"
       }

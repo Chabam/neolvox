@@ -23,6 +23,8 @@ jobs:
           vcpkgGitCommitId: '9eec002df1cd109f8f104cd966a763daf9751489'
           runVcpkgInstall: true
           vcpkgJsonGlob: 'vcpkg.json'
+        env:
+          VCPKG_DEFAULT_TRIPLET: x64-windows-static-md
 
       # - name: setup
       #   uses: ./.github/actions/standalone-setup
