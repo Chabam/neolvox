@@ -7,19 +7,6 @@
   },
   "configurePresets": [
     {
-      "name": "base",
-      "binaryDir": "${sourceDir}/build",
-      "cacheVariables": {
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-      }
-    },
-    {
-      "name": "conan",
-      "cacheVariables": {
-        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/build/conan_toolchain.cmake"
-      }
-    },
-    {
       "name": "standalone",
       "cacheVariables": {
         "LVOX_COMPUTREE_BINDINGS": "OFF",
@@ -28,12 +15,18 @@
       }
     },
     {
-      "name": "standalone-conan",
-      "inherits": [ "base", "standalone", "conan" ]
+      "name": "standalone-vcpkg",
+      "inherits": [
+        "standalone"
+      ],
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
+        "X_VCPKG_APPLOCAL_DEPS_INSTALL": "ON"
+      }
     },
     {
-      "name": "standalone-conan-dev",
-      "inherits": [ "standalone-conan" ],
+      "name": "standalone-vcpkg-dev",
+      "inherits": [ "standalone-vcpkg" ],
       "cacheVariables": {
         "BUILD_TESTING" : "ON"
       }

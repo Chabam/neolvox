@@ -12,16 +12,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: setup
-        uses: ./.github/actions/standalone-setup
+      - uses: lukka/get-cmake@latest
 
-      - name: release
-        uses: ./.github/actions/standalone-build
+      - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        id: runvcpkg
         with:
-          do-release: true
-          cmake-preset: standalone-conan
+          vcpkgDirectory: '${{ runner.workspace }}/b/vcpkg'
+          # Release 2026.10.16
+          vcpkgGitCommitId: '9eec002df1cd109f8f104cd966a763daf9751489'
+          runVcpkgInstall: true
+          vcpkgJsonGlob: 'vcpkg.json'
 
-      - uses: actions/upload-artifact@v7
-        name: windows-release
-        with:
-          path: build/Neolvox-*.zip
+      # - name: setup
+      #   uses: ./.github/actions/standalone-setup
+
+      # - name: release
+      #   uses: ./.github/actions/standalone-build
+      #   with:
+      #     do-release: true
+      #     cmake-preset: standalone-conan
+
+      # - uses: actions/upload-artifact@v7
+      #   name: windows-release
+      #   with:
+      #     path: build/Neolvox-*.zip
