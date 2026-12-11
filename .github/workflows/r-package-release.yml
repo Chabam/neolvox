@@ -33,8 +33,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
-         sudo Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), repos = "https://cloud.r-project.org")'
-
+          sudo Rscript -e 'install.packages(c("Rcpp", "RcppParallel", "RcppEigen", "roxygen2"), repos = "https://cloud.r-project.org")
 
       - name: Configure CMake
         shell: bash
@@ -49,4 +48,4 @@ jobs:
       - name: Upload R package
         uses: actions/upload-artifact@v7
         with:
-          path: '*/lvoR*.tar.gz'
+          path: '*/lvoxR*.tar.gz'
