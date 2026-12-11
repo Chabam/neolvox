@@ -26,6 +26,17 @@ jobs:
         run: New-Item -ItemType Directory -Force -Path (Join-Path $env:GITHUB_WORKSPACE '.vcpkg/binary-cache') | Out-Null
 
       - name: Setup vcpkg
+        uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgDirectory: '${{ github.workspace }}/vcpkg'
+          # Release 2026.10.16
+          vcpkgGitCommitId: '9eec002df1cd109f8f104cd966a763daf9751489'
+          vcpkgJsonGlob: 'vcpkg.json'
+        env:
+          VCPKG_DEFAULT_TRIPLET: x64-windows-release
+          VCPKG_OVERLAY_TRIPLETS: ${{ runner.workspace }}/triplets
+
+      - name: Setup vcpkg cache
         uses: LegalizeAdulthood/vcpkg-github-cache@v1
         with:
           token: ${{ github.token }}
