@@ -1,4 +1,4 @@
-name: neolvox Release pipeline
+name: Release builds
 on:
    workflow_dispatch:
 
