@@ -1,6 +1,6 @@
 name: R Package release
 on:
-   workflow_dispatch:
+   workflow_call:
 
 jobs:
   r-package-release:
