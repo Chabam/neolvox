@@ -2,6 +2,10 @@ name: Release builds
 on:
    workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   standalone-windows:
     uses: ./.github/workflows/r-package-release.yml
