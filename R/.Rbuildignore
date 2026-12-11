@@ -2,3 +2,7 @@ CMakeLists.txt
 .cache/
 .clangd
 compile_commands.json
+DESCRIPTION.in
+Makefile
+cmake_install.cmake
+CMakeFiles/
