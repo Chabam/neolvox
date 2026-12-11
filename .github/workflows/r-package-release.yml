@@ -40,3 +40,13 @@ jobs:
         shell: bash
         run: |
           cmake --preset R
+
+      - name: Generate R package
+        shell: bash
+        run: |
+          R CMD build R
+
+      - name: Upload R package
+        uses: actions/upload-artifact@v7
+        with:
+          path: '*/lvoR*.tar.gz'
