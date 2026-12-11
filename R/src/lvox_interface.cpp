@@ -366,7 +366,9 @@ Rcpp::List do_lvox_computation(
     return new_grid;
 }
 
-//' @return the PAD value used for identifying missing hits in the grid
+//' Gets the value representing the "no data" in the grid results for PAD
+//'
+//' @return the PAD value used
 // [[Rcpp::export]]
 double missingHitsPADValue()
 {
@@ -374,7 +376,6 @@ double missingHitsPADValue()
 }
 
 // [[Rcpp::depends(RcppParallel)]]
-// clang-format off
 //' Perform the PAD estimation for a plot using a tractory (SLAM point cloud)
 //'
 //' @param pointCloud A point cloud acquired from a mobile lidar, this can be LAS object or a list
@@ -406,7 +407,6 @@ double missingHitsPADValue()
 //'    core count for best performance.
 //' @return A LvoxGrid object containing the 3d grid in a coordinate list (COO) form. It also
 //'    contains metadata about the grid (voxel size, grid dimensions, etc.)
-// clang-format on
 // [[Rcpp::export]]
 Rcpp::List estimatePADWithTrajectory(
     const SEXP&                         pointCloud,
@@ -482,7 +482,7 @@ Rcpp::List estimatePADWithTrajectory(
         threadCount
     );
 }
-// clang-format off
+
 //' Perform the PAD estimation using multiple fixed scanner locations
 //'
 //' @param pointClouds A list of point clouds acquired from a mobile lidar, this can be  LAS object
@@ -513,7 +513,6 @@ Rcpp::List estimatePADWithTrajectory(
 //'        bounding box.
 //' @return A LvoxGrid object containing the 3d grid in a coordinate list (COO) form. It also
 //'    contains metadata about the grid (voxel size, grid dimensions, etc.)
-// clang-format on
 // [[Rcpp::export]]
 Rcpp::List estimatePADWithMultipleScans(
     const Rcpp::List&                   pointClouds,
