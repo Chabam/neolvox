@@ -40,16 +40,6 @@ jobs:
         uses: LegalizeAdulthood/vcpkg-github-cache@v1
         with:
           token: ${{ github.token }}
-        # with:
-        #   vcpkgDirectory: '${{ github.workspace }}/vcpkg'
-        #   binaryCachePath: '${{ github.workspace }}/.vcpkg/binary-cache'
-        #   # Release 2026.10.16
-        #   vcpkgGitCommitId: '9eec002df1cd109f8f104cd966a763daf9751489'
-        #   vcpkgJsonGlob: 'vcpkg.json'
-        #   doNotCache: false
-        # env:
-        #   VCPKG_DEFAULT_TRIPLET: x64-windows-release
-        #   VCPKG_OVERLAY_TRIPLETS: ${{ runner.workspace }}/triplets
 
       - name: Configure CMake
         shell: pwsh
@@ -68,3 +58,5 @@ jobs:
         name: windows-release
         with:
           path: Neolvox-*.zip
+          name: Windows standalone
+          archive: false

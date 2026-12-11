@@ -49,3 +49,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           path: 'lvoxR*.tar.gz'
+          name: R package
+          archive: false

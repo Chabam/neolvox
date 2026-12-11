@@ -1,0 +1,10 @@
+name: neolvox Release pipeline
+on:
+   workflow_dispatch:
+
+jobs:
+  standalone-windows:
+    uses: ./.github/workflows/r-package-release.yml
+
+  r-package:
+    uses: ./.github/workflows/standalone-windows-release.yml
