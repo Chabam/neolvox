@@ -79,7 +79,7 @@ void explore_grid_impl(Grid& grid, const ScanT& scan, const ComputeOptions& opti
 
             if constexpr (use_classifications)
             {
-                compute_hit = !timed_point.is_hit() || !timed_point.is_in_bounding_box();
+                compute_hit = timed_point.is_hit() && timed_point.is_in_bounding_box();
             }
 
             // When computing the hit, we know that the point is in
