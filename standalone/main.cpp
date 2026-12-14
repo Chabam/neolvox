@@ -59,6 +59,9 @@ Computing options:
                                                               - BCMLE: Bias Corrected Maximum
                                                                 Likelyhood Estimator
 
+   -co --compute-occlusion              none                Whether or not to compute the occluded areas in the grid
+                                                            [disabled by default]
+
    -r, --required-counts                number              The number of ray required for PAD computation, if
                                                             the amount of rays that entered the voxel is lower
                                                             than this number it will be excluded from the estimation
@@ -161,6 +164,7 @@ std::vector<Trajectory>             g_scan_trajectories     = {};
 fs::path                            g_grid_file             = "out.h5";
 bool                                g_include_all_info      = false;
 bool                                g_use_sparse_grids      = false;
+bool                                g_compute_occlusion     = false;
 unsigned int                        g_required_counts       = 5;
 std::optional<lvox::Bounds<double>> g_bounds                = {};
 double                              g_smallest_element_area = 0.;
@@ -279,17 +283,19 @@ void export_to_h5(
         std::filesystem::remove(filename);
     }
 
-    file                                       = H5::H5File{filename.string(), H5F_ACC_TRUNC};
-    std::vector<int>          xs               = grid.xs();
-    std::vector<int>          ys               = grid.ys();
-    std::vector<int>          zs               = grid.zs();
-    std::vector<unsigned int> counts           = grid.counts();
-    std::vector<unsigned int> hits             = grid.hits();
-    std::vector<double>       pads             = grid.pads();
-    std::vector<double>       lengths          = grid.lengths();
-    std::vector<double>       hits_lengths     = grid.hits_lengths();
-    std::vector<double>       lengths_variance = grid.lengths_variance();
-    lvox::BoundedGrid         bounded_grid     = grid.bounds();
+    file                                        = H5::H5File{filename.string(), H5F_ACC_TRUNC};
+    std::vector<int>          xs                = grid.xs();
+    std::vector<int>          ys                = grid.ys();
+    std::vector<int>          zs                = grid.zs();
+    std::vector<unsigned int> counts            = grid.counts();
+    std::vector<unsigned int> potential_counts  = grid.potential_counts();
+    std::vector<unsigned int> hits              = grid.hits();
+    std::vector<double>       pads              = grid.pads();
+    std::vector<double>       lengths           = grid.lengths();
+    std::vector<double>       hits_lengths      = grid.hits_lengths();
+    std::vector<double>       potential_lengths = grid.potential_lengths();
+    std::vector<double>       lengths_variance  = grid.lengths_variance();
+    lvox::BoundedGrid         bounded_grid      = grid.bounds();
 
     const hsize_t voxels_with_data = std::ranges::distance(pads);
 
@@ -378,6 +384,21 @@ void export_to_h5(
                 get_or_create_dataset("lengths variance", h5_lengths_var_t, data_space);
             length_variances_data.write(lengths_variance.data(), h5_lengths_var_t);
         }
+    }
+
+    // If there's occlusion that was computed, just add it to file
+    if (!potential_counts.empty())
+    {
+        H5::PredType h5_potential_counts_t = H5::PredType::NATIVE_UINT;
+        H5::DataSet  potential_counts_data = get_or_create_dataset("potential counts", h5_potential_counts_t, data_space);
+        potential_counts_data.write(potential_counts.data(), h5_potential_counts_t);
+    }
+
+    if (!potential_lengths.empty())
+    {
+        H5::PredType h5_potential_lengths_t = H5::PredType::NATIVE_DOUBLE;
+        H5::DataSet  potential_lengths_data = get_or_create_dataset("potential lengths", h5_potential_lengths_t, data_space);
+        potential_lengths_data.write(potential_lengths.data(), h5_potential_lengths_t);
     }
 
     // Minimum coordinate attribute
@@ -506,7 +527,6 @@ int main(int argc, char* argv[])
     std::vector<fs::path> point_clouds_traj_to_read;
     while (arg_it != args.end())
     {
-        // TODO: handle this better? Or just make it PDAL plugin
         if (*arg_it == "-t" || *arg_it == "--trajectory")
         {
             point_clouds_traj_to_read.emplace_back(*++arg_it);
@@ -573,6 +593,10 @@ int main(int argc, char* argv[])
         else if (*arg_it == "-j" || *arg_it == "--jobs")
         {
             g_job_count = std::stoi(*++arg_it);
+        }
+        else if (*arg_it == "-co" || *arg_it == "--compute-occlusion")
+        {
+            g_compute_occlusion = true;
         }
         else if (*arg_it == "-h" || *arg_it == "--help")
         {
@@ -707,8 +731,9 @@ int main(int argc, char* argv[])
         {
             const auto& pc   = g_point_clouds[i];
             const auto  hits = std::count_if(pc.begin(), pc.end(), std::mem_fn(&Point::is_hit));
-            const auto  is_not_in_bb =
-                std::count_if(pc.begin(), pc.end(), std::not_fn(std::mem_fn(&Point::is_in_bounding_box)));
+            const auto  is_not_in_bb = std::count_if(
+                pc.begin(), pc.end(), std::not_fn(std::mem_fn(&Point::is_in_bounding_box))
+            );
 
             logger.info(
                 R"(
@@ -730,10 +755,11 @@ Ignore bounding box: {})",
     }
     else
     {
-        const auto& pc   = g_point_clouds[0];
-        const auto  hits = std::count_if(pc.begin(), pc.end(), std::mem_fn(&Point::is_hit));
-        const auto  is_not_in_bb =
-            std::count_if(pc.begin(), pc.end(), std::not_fn(std::mem_fn(&Point::is_in_bounding_box)));
+        const auto& pc           = g_point_clouds[0];
+        const auto  hits         = std::count_if(pc.begin(), pc.end(), std::mem_fn(&Point::is_hit));
+        const auto  is_not_in_bb = std::count_if(
+            pc.begin(), pc.end(), std::not_fn(std::mem_fn(&Point::is_in_bounding_box))
+        );
 
         logger.info(
             R"(
@@ -765,8 +791,9 @@ Ignore bounding box: {})",
         .m_smallest_element_area = g_smallest_element_area,
         .m_use_classification =
             !(g_ignore_bounding_box_classes.empty() && g_ignore_hit_classes.empty()),
-        .m_bounds     = g_bounds,
-        .m_log_stream = std::cout
+        .m_compute_occlusion = g_compute_occlusion,
+        .m_bounds            = g_bounds,
+        .m_log_stream        = std::cout
     };
 
     lvox::COOGrid result = lvox::algorithms::compute_pad(scans, compute_options);

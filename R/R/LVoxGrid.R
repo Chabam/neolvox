@@ -1,3 +1,6 @@
+#' Prints the summary of a LVoxGrid
+#'
+#' @param x The grid
 #' @export
 print.LVoxGrid <- function(x, ...) {
   cat("LVoxGrid\n")
@@ -7,13 +10,15 @@ print.LVoxGrid <- function(x, ...) {
 }
 
 
-#' @description Creates a dense matrix for a given LVoxGrid object
-#'   (which is sparse)
+#' Creates a dense matrix for a given LVoxGrid object (which is
+#' sparse)
+#'
 #' @param x A LVoxGrid object
 #' @param gridDataName A string representing the data to get from the
 #'   grid ("PAD" by default, look at `colnames(x$data)` for the
 #'   available data types)
 #' @return A LvoxHeightProfile object
+#' @export
 as.matrix.LVoxGrid <- function(x, gridDataName = "PAD", ...) {
   dense_grid <- array(0, dim = x$Dimensions)
   xs <- x$data$X + 1 - x$MinimalIndices[1]
@@ -23,9 +28,11 @@ as.matrix.LVoxGrid <- function(x, gridDataName = "PAD", ...) {
   dense_grid
 }
 
-#' @description Computes the mean PAD value for each vertical layer of the grid
+#' Computes the mean PAD value for each vertical layer of the grid
+#'
 #' @param x A LVoxGrid object
 #' @return A LvoxHeightProfile object
+#' @export
 computeHeightProfile <- function(lvox_grid) {
   if (!inherits(lvox_grid, "LVoxGrid"))
     error("Input must be an LVoxGrid object")

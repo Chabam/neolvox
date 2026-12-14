@@ -286,6 +286,7 @@ Rcpp::List do_lvox_computation(
     std::string              padEstimator,
     double                   voxelSize,
     bool                     useSparseGrid,
+    bool                     computeOcclusion,
     unsigned int             requiredCounts,
     bool                     exportIntermediateData,
     lvox::Bounds<double>     bounds,
@@ -302,6 +303,7 @@ Rcpp::List do_lvox_computation(
         .m_required_counts       = requiredCounts,
         .m_smallest_element_area = smallestElementArea,
         .m_use_classification    = useClassification,
+        .m_compute_occlusion     = computeOcclusion,
         .m_bounds                = bounds,
         .m_log_stream            = Rcpp::Rcout
     };
@@ -314,6 +316,12 @@ Rcpp::List do_lvox_computation(
         Rcpp::Named("PAD") = grid.pads()
     );
 
+    if (computeOcclusion)
+    {
+        df.push_back(grid.potential_counts(), "PotentialCounts");
+        df.push_back(grid.potential_lengths(), "PotentialLengths");
+    }
+
     if (exportIntermediateData)
     {
         df.push_back(grid.hits(), "Hits");
@@ -323,6 +331,7 @@ Rcpp::List do_lvox_computation(
         if (!grid.lengths_variance().empty())
             df.push_back(grid.lengths_variance(), "LengthsVariance");
     }
+
 
     auto new_grid = Rcpp::List::create(
         Rcpp::Named("data")       = df,
@@ -357,7 +366,9 @@ Rcpp::List do_lvox_computation(
     return new_grid;
 }
 
-//' @return the PAD value used for identifying missing hits in the grid
+//' Gets the value representing the "no data" in the grid results for PAD
+//'
+//' @return the PAD value used
 // [[Rcpp::export]]
 double missingHitsPADValue()
 {
@@ -365,7 +376,6 @@ double missingHitsPADValue()
 }
 
 // [[Rcpp::depends(RcppParallel)]]
-// clang-format off
 //' Perform the PAD estimation for a plot using a tractory (SLAM point cloud)
 //'
 //' @param pointCloud A point cloud acquired from a mobile lidar, this can be LAS object or a list
@@ -375,6 +385,7 @@ double missingHitsPADValue()
 //' @param padEstimator Accronym for the PAD estimator to use (BL, CF, UPLBL and BCMLE)
 //' @param voxelSize The size of the voxels in the grid in meters
 //' @param useSparseGrid Whether or not to use sparse grid for computation, it should take less memory.
+//' @param computeOcclusion Whether or not to compute the occluded areas in the grid
 //' @param requiredCounts The number of ray required for PAD computation, if the amount of rays that
 //'    entered the voxel is lower than this number it will be excluded from the estimation
 //' @param exportIntermediateData Whether or not to export all intermediate data from the
@@ -396,15 +407,15 @@ double missingHitsPADValue()
 //'    core count for best performance.
 //' @return A LvoxGrid object containing the 3d grid in a coordinate list (COO) form. It also
 //'    contains metadata about the grid (voxel size, grid dimensions, etc.)
-// clang-format on
 // [[Rcpp::export]]
 Rcpp::List estimatePADWithTrajectory(
     const SEXP&                         pointCloud,
     const Rcpp::List&                   trajectory,
     std::string                         padEstimator             = "BCMLE",
     double                              voxelSize                = 0.5,
-    unsigned int                        requiredCounts           = 5,
     bool                                useSparseGrid            = false,
+    bool                                computeOcclusion         = false,
+    unsigned int                        requiredCounts           = 5,
     bool                                exportIntermediateData   = false,
     Rcpp::Nullable<Rcpp::List>          bounds                   = R_NilValue,
     double                              smallestElementArea      = 0,
@@ -463,6 +474,7 @@ Rcpp::List estimatePADWithTrajectory(
         voxelSize,
         useSparseGrid,
         requiredCounts,
+        computeOcclusion,
         exportIntermediateData,
         lvox_bounds,
         smallestElementArea,
@@ -470,7 +482,7 @@ Rcpp::List estimatePADWithTrajectory(
         threadCount
     );
 }
-// clang-format off
+
 //' Perform the PAD estimation using multiple fixed scanner locations
 //'
 //' @param pointClouds A list of point clouds acquired from a mobile lidar, this can be  LAS object
@@ -479,6 +491,7 @@ Rcpp::List estimatePADWithTrajectory(
 //' @param padEstimator Accronym for the PAD estimator to use (BL, CF, UPLBL and BCMLE)
 //' @param voxelSize The size of the voxels in the grid in meters
 //' @param useSparseGrid Whether or not to use sparse grid for computation, it should take less memory.
+//' @param computeOcclusion Whether or not to compute the occluded areas in the grid
 //' @param requiredCounts The number of ray required for PAD computation, if the amount of rays that
 //'    entered the voxel is lower than this number it will be excluded from the estimation
 //' @param threadCount The amount of parallel processing thread to use. Set this to your
@@ -500,15 +513,15 @@ Rcpp::List estimatePADWithTrajectory(
 //'        bounding box.
 //' @return A LvoxGrid object containing the 3d grid in a coordinate list (COO) form. It also
 //'    contains metadata about the grid (voxel size, grid dimensions, etc.)
-// clang-format on
 // [[Rcpp::export]]
 Rcpp::List estimatePADWithMultipleScans(
     const Rcpp::List&                   pointClouds,
     const Rcpp::List&                   scannersOrigin,
     std::string                         padEstimator             = "BCMLE",
     double                              voxelSize                = 0.5,
-    unsigned int                        requiredCounts           = 5,
     bool                                useSparseGrid            = false,
+    bool                                computeOcclusion         = false,
+    unsigned int                        requiredCounts           = 5,
     bool                                exportIntermediateData   = false,
     Rcpp::Nullable<Rcpp::List>          bounds                   = R_NilValue,
     double                              smallestElementArea      = 0,
@@ -598,6 +611,7 @@ Rcpp::List estimatePADWithMultipleScans(
         padEstimator,
         voxelSize,
         useSparseGrid,
+        computeOcclusion,
         requiredCounts,
         exportIntermediateData,
         lvox_bounds,

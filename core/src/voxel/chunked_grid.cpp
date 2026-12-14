@@ -1,8 +1,5 @@
 #include <atomic>
-#include <format>
-#include <iterator>
 #include <mutex>
-#include <ranges>
 
 #include <lvox/algorithms/pad_estimators.hpp>
 #include <lvox/logger/logger.hpp>
@@ -12,9 +9,12 @@
 namespace lvox
 {
 
-ChunkedGrid::ChunkedGrid(const Bounds<double>& bounds, double cell_size, bool compute_variance)
+ChunkedGrid::ChunkedGrid(
+    const Bounds<double>& bounds, double cell_size, bool compute_variance, bool compute_occlusion
+)
     : m_bounded_grid{bounds, cell_size, VoxelChunk::s_edge_size}
     , m_compute_variance{compute_variance}
+    , m_compute_occlusion{compute_occlusion}
     , m_chunks_x{static_cast<unsigned int>(
           std::ceil(static_cast<float>(m_bounded_grid.m_dim_x) / VoxelChunk::s_edge_size)
       )}
@@ -32,6 +32,8 @@ ChunkedGrid::ChunkedGrid(const Bounds<double>& bounds, double cell_size, bool co
 
 ChunkedGrid::ChunkedGrid(ChunkedGrid&& other)
     : m_bounded_grid{std::move(other.m_bounded_grid)}
+    , m_compute_variance{std::move(other.m_compute_variance)}
+    , m_compute_occlusion{std::move(other.m_compute_occlusion)}
     , m_chunks_x{std::move(other.m_chunks_x)}
     , m_chunks_y{std::move(other.m_chunks_y)}
     , m_chunks_z{std::move(other.m_chunks_z)}
@@ -41,12 +43,22 @@ ChunkedGrid::ChunkedGrid(ChunkedGrid&& other)
 {
 }
 
-ChunkedGrid::VoxelChunk::VoxelChunk(bool compute_variance)
+ChunkedGrid::VoxelChunk::VoxelChunk(bool compute_variance, bool compute_occlusion)
     : m_hits{s_cell_count, std::allocator<unsigned int>{}}
     , m_counts{s_cell_count, std::allocator<unsigned int>{}}
+    , m_potential_counts{std::invoke([compute_occlusion]() -> std::vector<unsigned int> {
+        if (compute_occlusion)
+            return std::vector<unsigned int>{s_cell_count, std::allocator<unsigned int>{}};
+        return {};
+    })}
     , m_lengths{s_cell_count, std::allocator<double>{}}
     , m_hits_lengths{s_cell_count, std::allocator<double>{}}
-    , m_lengths_variance{std::invoke([this, compute_variance]() -> std::vector<double> {
+    , m_potential_lengths{std::invoke([compute_occlusion]() -> std::vector<double> {
+        if (compute_occlusion)
+            return std::vector<double>{s_cell_count, std::allocator<double>{}};
+        return {};
+    })}
+    , m_lengths_variance{std::invoke([compute_variance]() -> std::vector<double> {
         if (compute_variance)
             return std::vector<double>{s_cell_count, std::allocator<double>{}};
         return {};
@@ -63,7 +75,7 @@ const ChunkedGrid::chunk_ptr& ChunkedGrid::get_or_create_chunk(size_t chunk_idx)
     if (existing_chunk)
         return m_chunks_data[chunk_idx];
 
-    auto new_chunk = std::make_unique<VoxelChunk>(m_compute_variance);
+    auto new_chunk = std::make_unique<VoxelChunk>(m_compute_variance, m_compute_occlusion);
 
     if (chunk_ref.compare_exchange_strong(
             existing_chunk, new_chunk.get(), std::memory_order_release, std::memory_order_acquire
@@ -132,6 +144,18 @@ void ChunkedGrid::add_length_and_count(const Index3D& idx, double length, bool i
 
     chunk->m_counts[voxel_idx_in_chunk] += 1;
 }
+
+void ChunkedGrid::add_potential_length_and_count(const Index3D &idx, double length)
+{
+    auto        chunk_idx          = index3d_to_chunk_idx(idx);
+    const auto& chunk              = get_or_create_chunk(chunk_idx);
+    const auto  voxel_idx_in_chunk = chunk->index3d_to_flat_idx(m_bounded_grid.index_bounds(), idx);
+
+    std::lock_guard lock{chunk->m_write_access};
+    chunk->m_potential_lengths[voxel_idx_in_chunk] += length;
+    chunk->m_potential_counts[voxel_idx_in_chunk] += 1;
+}
+
 
 void ChunkedGrid::add_length_count_and_variance(const Index3D& idx, double length, bool is_hit)
 {
