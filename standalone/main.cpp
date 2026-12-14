@@ -666,13 +666,14 @@ int main(int argc, char* argv[])
 
     for (const auto& point_cloud_file : point_clouds_to_read)
     {
+        lvox::Bounds<double>& bounds = g_point_cloud_bounds.emplace_back();
         if (g_bounds)
         {
+            bounds = g_bounds.value();
             g_point_clouds.emplace_back(load_point_cloud_from_file(point_cloud_file));
             continue;
         }
 
-        lvox::Bounds<double>& bounds = g_point_cloud_bounds.emplace_back();
         g_point_clouds.emplace_back(load_point_cloud_from_file(point_cloud_file, std::ref(bounds)));
     }
 
