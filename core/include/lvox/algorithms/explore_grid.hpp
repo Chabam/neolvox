@@ -167,7 +167,8 @@ void explore_grid_impl(Grid& grid, const ScanT& scan, const ComputeOptions& opti
                 beam_dir.norm()
             );
 
-            if (compute_occlusion)
+            // We only account for occlusion caused by "real" hits
+            if (compute_occlusion && timed_point.is_hit())
             {
                 const Vector beam_to_point{pt - scan_origin};
                 grid_traversal(
